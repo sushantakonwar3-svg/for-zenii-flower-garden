@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>For Zenii · a floating flower garden</title>
 <meta name="theme-color" content="#02030a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%B7%3C/text%3E%3C/svg%3E">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
   canvas { display: block; touch-action: none; }
@@ -183,8 +184,11 @@ let petals = null;
 const caption = document.getElementById('caption');
 function buildPicture(img) {
   if (petals) { scene.remove(petals); petals.geometry.dispose(); petals.material.dispose(); }
-  const c = document.createElement('canvas'), W = 120, H = Math.round(120 * img.height / img.width) || 120, PIC = 6;
-  c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); const px = x.getImageData(0, 0, W, H).data;
+  const c = document.createElement('canvas'), W = 140, H = Math.round(140 * img.height / img.width) || 140, PIC = 6;
+  c.width = W; c.height = H; const x = c.getContext('2d');
+  x.filter = 'contrast(1.35) saturate(1.2)';      // a little more contrast, so a face still shows
+  x.drawImage(img, 0, 0, W, H); x.filter = 'none';
+  const px = x.getImageData(0, 0, W, H).data;
   const p = [], from = [], cl = [], d = [];
   for (let n = 0; n < PHOTO_PETALS; n++) {
     const u = Math.random(), v = Math.random(), i = (Math.floor(v * H) * W + Math.floor(u * W)) * 4;
