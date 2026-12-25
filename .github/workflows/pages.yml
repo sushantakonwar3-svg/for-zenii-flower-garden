@@ -1,0 +1,42 @@
+name: Deploy flower garden to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the site into dist
+        run: |
+          mkdir -p dist photos
+          if [ ! -f photos/zenii.jpg ]; then
+            echo "photos/zenii.jpg is missing, so I take it from the Christmas site"
+            curl -fsSL -o photos/zenii.jpg "https://sushantakonwar3-svg.github.io/merry-christmas-zenii-enhanced/assets/photos/zenii.jpg" \
+              || curl -fsSL -o photos/zenii.jpg "https://merry-christmas-zenii-2l8bbm.freebuff.site/assets/photos/zenii.jpg"
+          fi
+          cp index.html dist/
+          cp -r photos dist/
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
